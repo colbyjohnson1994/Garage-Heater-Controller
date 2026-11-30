@@ -35,6 +35,24 @@ const char PAGE_Index[] PROGMEM = R"=====(
     </div>
   </div>
 
+  <div class="card" id="shutdownCard">
+    <div style="color:#94a3b8; font-size:0.9rem; margin-bottom:8px;">AUTO SHUTDOWN</div>
+    <div id="shutdownActive" style="display:none; text-align:center;">
+      <div style="font-size:1.6rem; font-weight:600; color:#f59e0b;" id="shutdownCountdown">--:--</div>
+      <div style="color:#94a3b8; font-size:0.85rem; margin:4px 0 12px;">remaining</div>
+      <button class="btn btn-secondary" onclick="cancelShutdown()">Cancel</button>
+    </div>
+    <div id="shutdownIdle">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(15)">15 min</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(30)">30 min</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(60)">1 hr</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(120)">2 hr</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(240)">4 hr</button>
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <div style="display:flex; justify-content:space-between; align-items:center;">
       <div>

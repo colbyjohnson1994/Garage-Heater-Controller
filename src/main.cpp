@@ -88,6 +88,9 @@ uint16_t heatRateSamples = 0;
 uint32_t time_avgRate = 0;
 float lastAvgTemp = 0;
 
+// Auto-shutdown timer (millis when to shut off, 0 = inactive)
+uint32_t shutdownAt = 0;
+
 void serialLogPrint(const String& s)
 {
   for (size_t i = 0; i < s.length(); i++)
@@ -267,6 +270,24 @@ void setup()
     if (server.hasArg("kw")) config.heaterKW = server.arg("kw").toFloat();
     if (server.hasArg("price")) config.pricePerKWh = server.arg("price").toFloat();
     WriteConfig();
+    server.send(200, "application/json", "{\"ok\":true}");
+  });
+  server.on("/shutdown", []() {
+    if (!requireAuth()) return;
+    if (server.hasArg("cancel"))
+    {
+      shutdownAt = 0;
+      Serial.println("Auto-shutdown cancelled");
+    }
+    else if (server.hasArg("min"))
+    {
+      int mins = server.arg("min").toInt();
+      if (mins > 0 && mins <= 480)
+      {
+        shutdownAt = millis() + (mins * 60000UL);
+        Serial.printf("Auto-shutdown set for %d minutes\n", mins);
+      }
+    }
     server.send(200, "application/json", "{\"ok\":true}");
   });
   server.on("/forecast.json", []() { if (requireAuth()) {
@@ -541,6 +562,16 @@ void loop()
     {
       config.RelayState = false;
     }
+  }
+
+  // Auto-shutdown timer
+  if (shutdownAt > 0 && millis() >= shutdownAt)
+  {
+    Serial.println("Auto-shutdown triggered");
+    config.HeatStatus = false;
+    config.RelayState = false;
+    shutdownAt = 0;
+    WriteConfig();
   }
 
   // Runtime tracking
@@ -984,7 +1015,14 @@ void send_status_json()
   json += "\"estMin\":" + String(estMin) + ",";
   json += "\"rate\":" + String(tempRate, 2) + ",";
   json += "\"avgRate\":" + String(avgHeatRate, 2) + ",";
-  json += "\"rateSamples\":" + String(heatRateSamples);
+  json += "\"rateSamples\":" + String(heatRateSamples) + ",";
+  int32_t remain = 0;
+  if (shutdownAt > 0)
+  {
+    int32_t diff = (int32_t)(shutdownAt - millis());
+    remain = (diff > 0) ? (diff / 1000) : 0;
+  }
+  json += "\"shutdownRemain\":" + String(remain);
   json += "}";
   server.send(200, "application/json", json);
 }

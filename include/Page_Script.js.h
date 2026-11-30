@@ -13,6 +13,15 @@ function weatherIcon(code) {
   return '❓';
 }
 
+function formatCountdown(sec) {
+  if (sec < 0) sec = 0;
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  if (h > 0) return h + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  return m + ':' + String(s).padStart(2, '0');
+}
+
 function loadStatus() {
   fetch('/status')
     .then(r => r.json())
@@ -49,6 +58,20 @@ function loadStatus() {
           estEl.textContent = '';
         }
       }
+      // Auto-shutdown countdown
+      const activeEl = document.getElementById('shutdownActive');
+      const idleEl = document.getElementById('shutdownIdle');
+      const countEl = document.getElementById('shutdownCountdown');
+      if (activeEl && idleEl && countEl) {
+        if (data.shutdownRemain !== undefined && data.shutdownRemain > 0) {
+          activeEl.style.display = 'block';
+          idleEl.style.display = 'none';
+          countEl.textContent = formatCountdown(data.shutdownRemain);
+        } else {
+          activeEl.style.display = 'none';
+          idleEl.style.display = 'block';
+        }
+      }
       const outdoorEl = document.getElementById('outdoorTemp');
       if (outdoorEl && data.outdoor !== null) {
         outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
@@ -71,6 +94,14 @@ function loadStatus() {
       }
     })
     .catch(e => console.error(e));
+}
+
+function startShutdown(minutes) {
+  fetch('/shutdown?min=' + minutes).then(() => loadStatus());
+}
+
+function cancelShutdown() {
+  fetch('/shutdown?cancel=1').then(() => loadStatus());
 }
 
 function loadForecast() {
