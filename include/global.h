@@ -70,9 +70,10 @@ struct strConfig {
 	byte  Gateway[4];
 	boolean dhcp;
 	String ntpServerName;
-	long timezone; // hours, e.g. -7 for MDT
+	long timezone; // hours offset, e.g. -7 for MDT
 	boolean daylight;
 	String DeviceName;
+	String timezoneName; // human-readable timezone like "MDT", "EST", or full name
 	boolean AutoTurnOff;
 	boolean AutoTurnOn;
 	byte TurnOffHour;
