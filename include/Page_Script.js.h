@@ -26,9 +26,91 @@ function loadStatus() {
   fetch('/status')
     .then(r => r.json())
     .then(data => {
-      document.getElementById('temp').textContent = data.temp.toFixed(1);
-      document.getElementById('sp').value = data.sp;
-      document.getElementById('hist').value = data.hist;
+      // Update main temperature display
+      const tempEl = document.getElementById('temp');
+      if (tempEl) {
+        const tempNum = parseFloat(data.temp);
+        tempEl.textContent = isNaN(tempNum) ? '--' : tempNum.toFixed(1);
+      }
+      
+      // Update setpoint and hysteresis
+      const spEl = document.getElementById('sp');
+      if (spEl) spEl.value = data.sp;
+      
+      const histEl = document.getElementById('hist');
+      if (histEl) histEl.value = data.hist;
+      
+      // Update heater enabled toggle
+      const enabledEl = document.getElementById('enabled');
+      if (enabledEl) {
+        enabledEl.checked = data.enabled;
+        // Show/hide shutdown card based on heater state
+        const shutdownCard = document.getElementById('shutdownCard');
+        if (shutdownCard) {
+          shutdownCard.style.display = data.enabled ? 'block' : 'none';
+        }
+      }
+      
+      // Update relay status
+      const badge = document.getElementById('relayStatus');
+      if (badge) {
+        badge.textContent = data.relay ? 'HEATING' : 'IDLE';
+        badge.className = 'status-badge ' + (data.relay ? 'status-on' : 'status-off');
+      }
+      
+      // Update rate display
+      // Update main temperature display
+      const tempEl = document.getElementById('temp');
+      if (tempEl) {
+        const tempNum = parseFloat(data.temp);
+        tempEl.textContent = isNaN(tempNum) ? '--' : tempNum.toFixed(1);
+      }
+      
+      // Update setpoint and hysteresis
+      const spEl = document.getElementById('sp');
+      if (spEl) spEl.value = data.sp;
+      
+      const histEl = document.getElementById('hist');
+      if (histEl) histEl.value = data.hist;
+      
+      // Update heater enabled toggle
+      const enabledEl = document.getElementById('enabled');
+      if (enabledEl) {
+        const newEnabled = data.enabled ? 'checked' : '';
+        enabledEl.checked = data.enabled;
+        // Show/hide shutdown card based on heater state
+        const shutdownCard = document.getElementById('shutdownCard');
+        if (shutdownCard) {
+          shutdownCard.style.display = newEnabled === 'checked' ? 'block' : 'none';
+        }
+      }
+      
+      // Update relay status
+      const relayStatusEl = document.getElementById('relayStatus');
+      if (relayStatusEl && data.relay) {
+        relayStatusEl.className = 'status-badge ' + (data.relay ? 'status-on' : 'status-off');
+        relayStatusEl.textContent = data.relay ? 'ON' : 'IDLE';
+      }
+      
+      // Handle auto-shutdown display
+      const shutdownActive = document.getElementById('shutdownActive');
+      const shutdownIdle = document.getElementById('shutdownIdle');
+      if (shutdownActive && shutdownIdle) {
+        if (data.shutdown && data.shutdown > 0) {
+          shutdownActive.style.display = 'block';
+          shutdownIdle.style.display = 'none';
+          // Convert seconds to countdown format
+          const countdownEl = document.getElementById('shutdownCountdown');
+          if (countdownEl) {
+            countdownEl.textContent = formatCountdown(data.shutdown);
+          }
+        } else {
+          shutdownActive.style.display = 'none';
+          shutdownIdle.style.display = 'block';
+        }
+      }
+      
+      // Load weather data
       const toggle = document.getElementById('enabled');
       if (toggle) toggle.checked = data.enabled;
       const badge = document.getElementById('relayStatus');
@@ -58,7 +140,8 @@ function loadStatus() {
           estEl.textContent = '';
         }
       }
-      // Auto-shutdown countdown
+      
+      // Auto-shutdown countdown (only shown when heater is on)
       const activeEl = document.getElementById('shutdownActive');
       const idleEl = document.getElementById('shutdownIdle');
       const countEl = document.getElementById('shutdownCountdown');
@@ -307,6 +390,14 @@ function initDashboard() {
   loadStatus();
   loadHistory();
   loadForecast();
+  
+  // Refresh weather on page load if weather data is available
+  fetch('/status').then(r => r.json()).then(d => {
+    if (d.outdoor !== null) {
+      setTimeout(() => loadForecast(), 1000);
+    }
+  }).catch(()=>{});
+  
   setInterval(loadStatus, 3000);
   setInterval(loadHistory, 60000);
   setInterval(loadForecast, 300000);
