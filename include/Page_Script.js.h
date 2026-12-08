@@ -99,7 +99,7 @@ function loadStatus() {
         }
       }
 
-      // Load weather data (Consolidated)
+      // Load weather data (Combined all outdoor reads here)
       const outdoorEl = document.getElementById('outdoorTemp');
       if (outdoorEl && data.outdoor !== null) {
         outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
