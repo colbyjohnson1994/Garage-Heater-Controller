@@ -125,7 +125,7 @@ function loadStatus() {
         if (data.lat && data.lon) parts.push(data.lat.toFixed(2) + ', ' + data.lon.toFixed(2));
         if (data.timeTZ) parts.push('(' + data.timezoneOffset + 'h)'); // e.g., (-7h) or (+5h)
         locEl.textContent = parts.join(' · ') || '--';
-    })
+    }
     .catch(e => console.error(e));
 }
 
