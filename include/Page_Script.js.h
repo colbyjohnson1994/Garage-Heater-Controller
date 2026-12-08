@@ -59,8 +59,67 @@ function loadStatus() {
       }
       
       // Update rate display
+      // Update main temperature display
+      const tempEl = document.getElementById('temp');
+      if (tempEl) {
+        const tempNum = parseFloat(data.temp);
+        tempEl.textContent = isNaN(tempNum) ? '--' : tempNum.toFixed(1);
+      }
+      
+      // Update setpoint and hysteresis
+      const spEl = document.getElementById('sp');
+      if (spEl) spEl.value = data.sp;
+      
+      const histEl = document.getElementById('hist');
+      if (histEl) histEl.value = data.hist;
+      
+      // Update heater enabled toggle
+      const enabledEl = document.getElementById('enabled');
+      if (enabledEl) {
+        const newEnabled = data.enabled ? 'checked' : '';
+        enabledEl.checked = data.enabled;
+        // Show/hide shutdown card based on heater state
+        const shutdownCard = document.getElementById('shutdownCard');
+        if (shutdownCard) {
+          shutdownCard.style.display = newEnabled === 'checked' ? 'block' : 'none';
+        }
+      }
+      
+      // Update relay status
+      const relayStatusEl = document.getElementById('relayStatus');
+      if (relayStatusEl && data.relay) {
+        relayStatusEl.className = 'status-badge ' + (data.relay ? 'status-on' : 'status-off');
+        relayStatusEl.textContent = data.relay ? 'ON' : 'IDLE';
+      }
+      
+      // Handle auto-shutdown display
+      const shutdownActive = document.getElementById('shutdownActive');
+      const shutdownIdle = document.getElementById('shutdownIdle');
+      if (shutdownActive && shutdownIdle) {
+        if (data.shutdown && data.shutdown > 0) {
+          shutdownActive.style.display = 'block';
+          shutdownIdle.style.display = 'none';
+          // Convert seconds to countdown format
+          const countdownEl = document.getElementById('shutdownCountdown');
+          if (countdownEl) {
+            countdownEl.textContent = formatCountdown(data.shutdown);
+          }
+        } else {
+          shutdownActive.style.display = 'none';
+          shutdownIdle.style.display = 'block';
+        }
+      }
+      
+      // Load weather data
+      const toggle = document.getElementById('enabled');
+      if (toggle) toggle.checked = data.enabled;
+      const badge = document.getElementById('relayStatus');
+      if (badge) {
+        badge.textContent = data.relay ? 'HEATING' : 'IDLE';
+        badge.className = 'status-badge ' + (data.relay ? 'status-on' : 'status-off');
+      }
       const rateEl = document.getElementById('rate');
-      if (rateEl && data.rate !== null) {
+      if (rateEl && data.rate !== undefined) {
         const r = data.rate;
         const sign = r > 0 ? '+' : '';
         let txt = sign + r.toFixed(2) + ' °/min';
@@ -69,17 +128,16 @@ function loadStatus() {
         rateEl.textContent = txt;
         rateEl.className = 'rate ' + (r > 0.05 ? 'up' : r < -0.05 ? 'down' : '');
       }
-      
-      // Update est runtime
       const estEl = document.getElementById('estRuntime');
-      
-      // Update rate display
-      const rateEl = document.getElementById('rate');
-            countdownEl.textContent = formatCountdown(data.shutdown);
-          }
+      if (estEl) {
+        if (data.relay && data.estMin !== undefined && data.estMin >= 0) {
+          if (data.estMin < 60)
+            estEl.textContent = '~' + data.estMin + ' min remaining';
+          else
+            estEl.textContent = '~' + (data.estMin / 60).toFixed(1) + ' hr remaining';
+          estEl.style.color = '#22c55e';
         } else {
-          shutdownActive.style.display = 'none';
-          shutdownIdle.style.display = 'block';
+          estEl.textContent = '';
         }
       }
       
@@ -97,11 +155,7 @@ function loadStatus() {
           idleEl.style.display = 'block';
         }
       }
-      
       const outdoorEl = document.getElementById('outdoorTemp');
-      if (outdoorEl && data.outdoor !== null) {
-        outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
-      }
       if (outdoorEl && data.outdoor !== null) {
         outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
       }
