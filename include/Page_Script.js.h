@@ -32,14 +32,14 @@ function loadStatus() {
         const tempNum = parseFloat(data.temp);
         tempEl.textContent = isNaN(tempNum) ? '--' : tempNum.toFixed(1);
       }
-
+      
       // Update setpoint and hysteresis
       const spEl = document.getElementById('sp');
       if (spEl) spEl.value = data.sp;
-
+      
       const histEl = document.getElementById('hist');
       if (histEl) histEl.value = data.hist;
-
+      
       // Update heater enabled toggle
       const enabledEl = document.getElementById('enabled');
       if (enabledEl) {
@@ -50,14 +50,14 @@ function loadStatus() {
           shutdownCard.style.display = data.enabled ? 'block' : 'none';
         }
       }
-
+      
       // Update relay status
       const badge = document.getElementById('relayStatus');
       if (badge) {
         badge.textContent = data.relay ? 'HEATING' : 'IDLE';
         badge.className = 'status-badge ' + (data.relay ? 'status-on' : 'status-off');
       }
-
+      
       // Update rate display
       const rateEl = document.getElementById('rate');
       if (rateEl && data.rate !== null) {
@@ -69,21 +69,20 @@ function loadStatus() {
         rateEl.textContent = txt;
         rateEl.className = 'rate ' + (r > 0.05 ? 'up' : r < -0.05 ? 'down' : '');
       }
-
+      
       // Update est runtime
       const estEl = document.getElementById('estRuntime');
-      if (estEl) {
-        if (data.relay && data.estMin !== undefined && data.estMin >= 0) {
-          if (data.estMin < 60)
-            estEl.textContent = '~' + data.estMin + ' min remaining';
-          else
-            estEl.textContent = '~' + (data.estMin / 60).toFixed(1) + ' hr remaining';
-          estEl.style.color = '#22c55e';
+      
+      // Update rate display
+      const rateEl = document.getElementById('rate');
+            countdownEl.textContent = formatCountdown(data.shutdown);
+          }
         } else {
-          estEl.textContent = '';
+          shutdownActive.style.display = 'none';
+          shutdownIdle.style.display = 'block';
         }
       }
-
+      
       // Auto-shutdown countdown (only shown when heater is on)
       const activeEl = document.getElementById('shutdownActive');
       const idleEl = document.getElementById('shutdownIdle');
@@ -98,9 +97,11 @@ function loadStatus() {
           idleEl.style.display = 'block';
         }
       }
-
-      // Load weather data (Combined all outdoor reads here)
+      
       const outdoorEl = document.getElementById('outdoorTemp');
+      if (outdoorEl && data.outdoor !== null) {
+        outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
+      }
       if (outdoorEl && data.outdoor !== null) {
         outdoorEl.textContent = data.outdoor.toFixed(1) + '°F';
       }
@@ -110,11 +111,12 @@ function loadStatus() {
       if (iconEl) iconEl.textContent = data.icon || '❓';
       const humEl = document.getElementById('outdoorHum');
       if (humEl) humEl.textContent = (data.humidity || '--') + '%';
-
+      
       // Display time with timezone
       const localTimeEl = document.getElementById('localTime');
       if (localTimeEl && data.time) {
         const timeTZ = data.timeTZ || '';
+        const offset = data.timezoneOffset || 0;
         localTimeEl.textContent = data.time + ' ' + timeTZ;
       }
       const locEl = document.getElementById('locationInfo');
@@ -125,6 +127,7 @@ function loadStatus() {
         if (data.lat && data.lon) parts.push(data.lat.toFixed(2) + ', ' + data.lon.toFixed(2));
         if (data.timeTZ) parts.push('(' + data.timezoneOffset + 'h)'); // e.g., (-7h) or (+5h)
         locEl.textContent = parts.join(' · ') || '--';
+      }
     })
     .catch(e => console.error(e));
 }
@@ -333,14 +336,14 @@ function initDashboard() {
   loadStatus();
   loadHistory();
   loadForecast();
-
+  
   // Refresh weather on page load if weather data is available
   fetch('/status').then(r => r.json()).then(d => {
     if (d.outdoor !== null) {
       setTimeout(() => loadForecast(), 1000);
     }
   }).catch(()=>{});
-
+  
   setInterval(loadStatus, 3000);
   setInterval(loadHistory, 60000);
   setInterval(loadForecast, 300000);
