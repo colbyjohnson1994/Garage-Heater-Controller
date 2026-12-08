@@ -127,7 +127,6 @@ void setup()
     config.Gateway[0] = 192; config.Gateway[1] = 168; config.Gateway[2] = 1; config.Gateway[3] = 1;
     config.ntpServerName = "pool.ntp.org";
     config.timezone = -7; // MDT example
-    config.timezoneName = "MDT"; // Default timezone abbreviation
     config.daylight = true;
     config.DeviceName = "Garage Heater";
     config.AutoTurnOff = false;
@@ -997,8 +996,6 @@ void send_status_json()
   json += "\"condition\":\"" + outdoorCondition + "\",";
   json += "\"icon\":\"" + outdoorIcon + "\",";
   json += "\"time\":\"" + timeStr + "\",";
-  json += "\"timeTZ\":\"" + config.timezoneName + "\",";
-  json += "\"timezoneOffset\":" + String(config.timezone) + ",";
   json += "\"zip\":\"" + config.zipCode + "\",";
   json += "\"location\":\"" + config.locationName + "\",";
   json += "\"lat\":" + String(config.latitude, 4) + ",";
@@ -1071,7 +1068,6 @@ void WriteConfig()
   WriteStringToEEPROM(64, config.ssid);
   WriteStringToEEPROM(96, config.password);
   WriteStringToEEPROM(128, config.ntpServerName);
-  WriteStringToEEPROM(176, config.timezoneName);
 
   EEPROM.write(300, config.AutoTurnOn);
   EEPROM.write(301, config.AutoTurnOff);
@@ -1129,7 +1125,6 @@ boolean ReadConfig()
     config.ssid = ReadStringFromEEPROM(64);
     config.password = ReadStringFromEEPROM(96);
     config.ntpServerName = ReadStringFromEEPROM(128);
-    config.timezoneName = ReadStringFromEEPROM(176);
 
     config.AutoTurnOn = EEPROM.read(300);
     config.AutoTurnOff = EEPROM.read(301);

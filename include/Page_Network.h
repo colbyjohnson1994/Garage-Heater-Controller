@@ -37,25 +37,6 @@ const char PAGE_Network[] PROGMEM = R"=====(
         <button type="button" class="btn btn-secondary" onclick="lookupZip()">Lookup</button>
       </div>
       <p id="geoResult" style="color:#94a3b8; font-size:0.85rem; margin-top:8px;"></p>
-      
-      <h3 style="margin-top:20px; margin-bottom:10px;">Location & Timezone</h3>
-      <label><strong>Zip Code / Location Name</strong></label>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input type="text" name="zip" id="zip" placeholder="57701" maxlength="10" style="flex:1;">
-        <button type="button" class="btn btn-secondary" onclick="lookupZip()">Lookup</button>
-      </div>
-      <p id="geoResult" style="color:#94a3b8; font-size:0.85rem; margin-top:8px;"></p>
-      
-      <label><strong>Timezone Offset (hours from UTC)</strong></label>
-      <input type="number" name="timezone" id="timezone" placeholder="-7" style="width:64px; text-align:center;" value="-7">
-      <span style="color:#94a3b8; font-size:0.8rem;">(e.g., -7 for MDT, -5 for EST)</span>
-      
-      <label><strong>Timezone Abbreviation</strong></label>
-      <input type="text" name="timezoneName" id="timezoneName" placeholder="MDT" style="width:120px;">
-      <span style="color:#94a3b8; font-size:0.8rem;">(e.g., MDT, EST, PST)</span>
-      
-      <hr style="border-color:#334155; margin:20px 0;">
-      
       <input type="hidden" name="lat" id="lat">
       <input type="hidden" name="lon" id="lon">
       <input type="hidden" name="place" id="place">
@@ -158,12 +139,6 @@ function loadCurrentSettings() {
         txt += parseFloat(lat).toFixed(4) + ', ' + parseFloat(lon).toFixed(4);
         document.getElementById('geoResult').textContent = 'Current: ' + txt;
       }
-      
-      // Load timezone fields if they exist
-      const tzEl = document.getElementById('timezone');
-      if (tzEl) tzEl.value = config.timezone;
-      const tzNameEl = document.getElementById('timezoneName');
-      if (tzNameEl) tzNameEl.value = config.timezoneName || '';
     });
   fetch('/admin/connectionstate')
     .then(r => r.text())
@@ -189,8 +164,6 @@ void send_network_configuration_html()
       if (server.argName(i) == "lat") config.latitude = server.arg(i).toFloat();
       if (server.argName(i) == "lon") config.longitude = server.arg(i).toFloat();
       if (server.argName(i) == "place") config.locationName = urldecode(server.arg(i));
-      if (server.argName(i) == "timezone") config.timezone = server.arg(i).toInt();
-      if (server.argName(i) == "timezoneName") config.timezoneName = server.arg(i);
     }
     if (!server.hasArg("dhcp")) config.dhcp = false;
     WriteConfig();
@@ -212,8 +185,6 @@ void send_network_configuration_values_html()
   values += "lat|" + String(config.latitude, 4) + "|input\n";
   values += "lon|" + String(config.longitude, 4) + "|input\n";
   values += "place|" + config.locationName + "|input\n";
-  values += "timezone|" + String(config.timezone) + "|input\n";
-  values += "timezoneName|" + (config.timezoneName ? config.timezoneName : "") + "|input\n";
   server.send(200, "text/plain", values);
 }
 

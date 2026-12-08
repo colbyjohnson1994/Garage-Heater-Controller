@@ -82,21 +82,14 @@ function loadStatus() {
       if (iconEl) iconEl.textContent = data.icon || '❓';
       const humEl = document.getElementById('outdoorHum');
       if (humEl) humEl.textContent = (data.humidity || '--') + '%';
-      
-      // Display time with timezone
-      const localTimeEl = document.getElementById('localTime');
-      if (localTimeEl && data.time) {
-        const timeTZ = data.timeTZ || '';
-        const offset = data.timezoneOffset || 0;
-        localTimeEl.textContent = data.time + ' ' + timeTZ;
-      }
+      const timeEl = document.getElementById('localTime');
+      if (timeEl && data.time) timeEl.textContent = data.time;
       const locEl = document.getElementById('locationInfo');
       if (locEl) {
         let parts = [];
         if (data.location) parts.push(data.location);
         if (data.zip) parts.push(data.zip);
         if (data.lat && data.lon) parts.push(data.lat.toFixed(2) + ', ' + data.lon.toFixed(2));
-        if (data.timeTZ) parts.push('(' + data.timezoneOffset + 'h)'); // e.g., (-7h) or (+5h)
         locEl.textContent = parts.join(' · ') || '--';
       }
     })
