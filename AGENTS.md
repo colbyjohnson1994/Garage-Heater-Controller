@@ -1,15 +1,26 @@
-# Project Rules for OpenCode / Local Agents
+# Garage Heater Controller Project Overview
 
-You are working inside a real local project. Do not invent files, directories, frameworks, or structure.
+This project is an ESP8266-based garage heater controller with a modern web UI, designed for managing home heating systems efficiently.
 
-CRITICAL RULES:
-1. Never assume the project structure. Before making any claims about files or folders, use tools to list the real contents.
-2. When asked to explore or work on the project, first run a directory listing of the root and key folders.
-3. Only reference files that actually exist. If you are unsure, list the directory again.
-4. This is an embedded / PlatformIO-style project unless proven otherwise by the file listing. Do not treat it as a Node.js, TypeScript, or web monorepo unless the real files clearly show that.
-5. Prefer small, precise edits. Do not rewrite large files unless explicitly asked.
-6. When editing, show the exact file path and only change what is required.
-7. If a requested change is unclear or the relevant files are not known, list the directory first and ask a short clarifying question.
-8. Never invent new top-level folders, package.json, src/components, app/, pages/, or similar structures that were not listed.
+## Core Functionalities
+- **Temperature Management:** Monitors indoor temperature using a thermistor and controls a relay based on user-defined setpoints and hysteresis.
+- **Weather Integration:** Fetches real-time outdoor weather data (temperature, humidity, conditions) from the Open-Meteo API to provide context for heating needs.
+- **Scheduling:** Features a weekly schedule allowing users to define specific hours of operation for each day of the week.
+- **Runtime & Cost Tracking:** Tracks total and daily runtime of the heater. It calculates estimated costs based on user-provided power (kW) and electricity price per kWh.
+- **Remote Control (MQTT):** Supports MQTT integration for remote monitoring and control, allowing commands like turning the heater on/off or setting temperature points via a broker.
+- **Web Dashboard:** A responsive web interface provides real-time status updates, historical temperature charts, weather forecasts, and configuration pages for network settings, MQTT credentials, and device information.
+- **OTA Updates:** Supports ArduinoOTA for seamless wireless firmware updates over the local network.
 
-Start every new task by confirming the real directory contents if you have not already done so in this session.
+## Project Structure
+- `src/main.cpp`: Main application logic, including server routes, heater control loops, and hardware initialization.
+- `include/global.h`: Global configuration structures, constants, and shared variables.
+- `include/helpers.h`: Utility functions for EEPROM management, string manipulation, and weather data processing.
+- `include/Page_*.h`: HTML templates for various pages (Index, General, Network, Runtime, MQTT, Info).
+- `include/Page_Style.css.h`: CSS styles for the web interface.
+- `include/Page_Script.js.h`: JavaScript logic for dashboard interactions, charts, and API calls.
+- `platformio.ini`: PlatformIO configuration for board settings, libraries, and OTA parameters.
+
+## Key Hardware Components
+- **ESP8266 (ESP12E/S):** The core microcontroller providing WiFi connectivity and web server capabilities.
+- **Relay:** Controls the high-power garage heater.
+- **Thermistor:** Provides indoor temperature readings via an analog input.
