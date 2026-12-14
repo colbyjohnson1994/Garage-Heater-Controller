@@ -39,7 +39,7 @@ const char PAGE_Index[] PROGMEM = R"=====(
       <div>
         <label>HEATER ENABLED</label>
         <button id="enabled" class="power-btn power-off" onclick="toggleHeater()" title="Toggle heater">
-          ⏻
+          &#9211;
         </button>
       </div>
 
