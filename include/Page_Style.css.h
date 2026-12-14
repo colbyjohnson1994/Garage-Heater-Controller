@@ -88,6 +88,37 @@ h1 { font-size: 1.8rem; margin: 0 0 20px; text-align: center; }
 }
 input:checked + .slider { background-color: var(--on); }
 input:checked + .slider:before { transform: translateX(26px); }
+
+/* Power button styles */
+.power-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 8px auto;
+}
+
+.power-btn.power-off {
+  background-color: #64748b;
+  color: #cbd5e1;
+}
+
+.power-btn.power-on {
+  background-color: var(--on);
+  color: white;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.5);
+}
+
+.power-btn:hover {
+  transform: scale(1.05);
+}
+
 .btn {
   display: inline-block;
   background: var(--accent);

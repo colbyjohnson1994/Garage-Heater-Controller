@@ -31,8 +31,10 @@ function loadStatus() { 
       if (spEl && document.activeElement !== spEl) spEl.value = data.sp;
       const histEl = document.getElementById('hist');
       if (histEl && document.activeElement !== histEl) histEl.value = data.hist;
-      const toggle = document.getElementById('enabled'); 
-      if (toggle) toggle.checked = data.enabled; 
+      const toggle = document.getElementById('enabled'); 
+      if (toggle) {
+        toggle.className = 'power-btn ' + (data.enabled ? 'power-on' : 'power-off');
+      } 
       const badge = document.getElementById('relayStatus'); 
       if (badge) { 
         badge.textContent = data.relay ? 'HEATING' : 'IDLE'; 

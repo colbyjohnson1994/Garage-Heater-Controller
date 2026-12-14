@@ -38,10 +38,9 @@ const char PAGE_Index[] PROGMEM = R"=====(
     <div class="row" style="justify-content:center; gap:24px;">
       <div>
         <label>HEATER ENABLED</label>
-        <label class="switch">
-          <input type="checkbox" id="enabled" onchange="toggleHeater()">
-          <span class="slider"></span>
-        </label>
+        <button id="enabled" class="power-btn power-off" onclick="toggleHeater()" title="Toggle heater">
+          ⏻
+        </button>
       </div>
 
       <div>
