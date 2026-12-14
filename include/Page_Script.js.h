@@ -26,9 +26,11 @@ function loadStatus() { 
   fetch('/status') 
     .then(r => r.json()) 
     .then(data => { 
-      document.getElementById('temp').textContent = data.temp.toFixed(1); 
-      document.getElementById('sp').value = data.sp; 
-      document.getElementById('hist').value = data.hist; 
+      document.getElementById('temp').textContent = data.temp.toFixed(1); 
+      const spEl = document.getElementById('sp');
+      if (spEl && document.activeElement !== spEl) spEl.value = data.sp;
+      const histEl = document.getElementById('hist');
+      if (histEl && document.activeElement !== histEl) histEl.value = data.hist;
       const toggle = document.getElementById('enabled'); 
       if (toggle) toggle.checked = data.enabled; 
       const badge = document.getElementById('relayStatus'); 
@@ -294,11 +296,22 @@ function toggleHeater() { 
   fetch('/toggle').then(() => loadStatus()); 
 } 
  
-function saveSetpoint() { 
-  const sp = document.getElementById('sp').value; 
-  const hist = document.getElementById('hist').value; 
-  fetch('/setpoint?sp=' + sp + '&hist=' + hist).then(() => loadStatus()); 
-} 
+function saveSetpoint() { 
+  const sp = document.getElementById('sp').value; 
+  const hist = document.getElementById('hist').value; 
+  fetch('/setpoint?sp=' + sp + '&hist=' + hist).then(() => loadStatus()); 
+} 
+
+function adjustSetpoint(delta) {
+  const el = document.getElementById('sp');
+  let val = parseInt(el.value, 10);
+  if (isNaN(val)) val = 50;
+  val += delta;
+  if (val < 35) val = 35;
+  if (val > 80) val = 80;
+  el.value = val;
+  fetch('/setpoint?sp=' + val).then(() => loadStatus());
+}
  
 function initDashboard() { 
   loadStatus(); 

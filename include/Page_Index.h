@@ -33,6 +33,34 @@ const char PAGE_Index[] PROGMEM = R"=====(
     <div style="text-align:center;">
       <span id="relayStatus" class="status-badge status-off">IDLE</span>
     </div>
+
+    <hr style="border:none; border-top:1px solid #334155; margin:20px 0;">
+
+    <div class="row" style="justify-content:center; gap:24px;">
+      <div>
+        <label>HEATER ENABLED</label>
+        <label class="switch">
+          <input type="checkbox" id="enabled" onchange="toggleHeater()">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div>
+        <label>Setpoint (°F)</label>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-secondary" onclick="adjustSetpoint(-1)" style="padding:8px 12px; font-size:1.2rem; min-width:40px;">−</button>
+          <input type="number" id="sp" min="35" max="80" value="50" style="width:70px; text-align:center;">
+          <button class="btn btn-secondary" onclick="adjustSetpoint(1)" style="padding:8px 12px; font-size:1.2rem; min-width:40px;">+</button>
+        </div>
+      </div>
+
+      <div>
+        <label>Hysteresis (°F)</label>
+        <input type="number" id="hist" min="1" max="10" value="4">
+      </div>
+
+      <button class="btn" onclick="saveSetpoint()" style="align-self:flex-end;">Save</button>
+    </div>
   </div>
 
   <div class="card" id="shutdownCard">
@@ -84,26 +112,6 @@ const char PAGE_Index[] PROGMEM = R"=====(
     <canvas id="tempChart" width="640" height="200" style="width:100%; height:200px; background:#0f172a; border-radius:8px;"></canvas>
   </div>
 
-  <div class="card">
-    <div class="row" style="justify-content:space-between;">
-      <div>
-        <div style="color:#94a3b8; font-size:0.9rem;">HEATER ENABLED</div>
-        <label class="switch">
-          <input type="checkbox" id="enabled" onchange="toggleHeater()">
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div>
-        <label>Setpoint (°F)</label>
-        <input type="number" id="sp" min="35" max="80" value="50">
-      </div>
-      <div>
-        <label>Hysteresis (°F)</label>
-        <input type="number" id="hist" min="1" max="10" value="4">
-      </div>
-      <button class="btn" onclick="saveSetpoint()">Save</button>
-    </div>
-  </div>
 </div>
 <script src="/script.js"></script>
 <script>
