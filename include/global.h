@@ -106,6 +106,7 @@ struct strConfig {
 	// Cost tracking
 	float heaterKW;      // heater power in kilowatts
 	float pricePerKWh;   // electricity price per kWh
+	String timezoneAbbr;  // e.g. "MST", "PDT" from weather API
 } config;
 
 void WriteConfig();

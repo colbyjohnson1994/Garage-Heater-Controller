@@ -754,6 +754,14 @@ void fetchWeather()
       int code = doc["current"]["weather_code"] | 0;
       outdoorCondition = weatherCodeToString(code);
       outdoorIcon = weatherCodeToIcon(code);
+      
+      // Extract timezone abbreviation from Open-Meteo response
+      const char* tzAbbr = doc["timezone_abbreviation"] | "";
+      if (strlen(tzAbbr) > 0) {
+        String tzStr = String(tzAbbr);
+        config.timezoneAbbr = tzStr;
+      }
+      
       weatherValid = true;
       time_t now = time(nullptr);
       weatherLastUpdate = String(ctime(&now));
@@ -979,9 +987,33 @@ void send_status_json()
   String timeStr = "--:--";
   if (now > 100000) {
     struct tm *ti = localtime(&now);
-    char buf[6];
-    sprintf(buf, "%02d:%02d", ti->tm_hour, ti->tm_min);
-    timeStr = String(buf);
+    
+    // Format time as "9:26 PM MST"
+    char buf[32];
+    int hour12 = ti->tm_hour % 12;
+    if (hour12 == 0) hour12 = 12;
+    const char* ampm = ti->tm_hour < 12 ? "AM" : "PM";
+    
+    // Format date as "Wednesday July 4th, 2026"
+    static const char* dayNames[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+    static const char* monthNames[] = {"January", "February", "March", "April", "May", "June", 
+                                        "July", "August", "September", "October", "November", "December"};
+    
+    int day = ti->tm_mday;
+    const char* ordinalSuffix = (day % 10 == 1 && day % 100 != 11) ? "st" :
+                                 (day % 10 == 2 && day % 100 != 12) ? "nd" :
+                                 (day % 10 == 3 && day % 100 != 13) ? "rd" : "th";
+    
+    sprintf(buf, "%d:%02d %s", hour12, ti->tm_min, ampm);
+    String timeLine = String(buf);
+    if (config.timezoneAbbr.length() > 0) {
+      timeLine += " " + config.timezoneAbbr;
+    }
+    
+    sprintf(buf, "%s %s %d%s, %d", dayNames[ti->tm_wday], monthNames[ti->tm_mon], day, ordinalSuffix, ti->tm_year + 1900);
+    String dateLine = String(buf);
+    
+    timeStr = timeLine + "\n" + dateLine;
   }
 
   String json = "{";
