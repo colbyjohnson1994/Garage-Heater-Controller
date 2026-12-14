@@ -18,99 +18,98 @@ const char PAGE_Index[] PROGMEM = R"=====(
   <a href="/schedule.html">Schedule</a>
   <a href="/runtime.html">Runtime</a>
   <a href="/config.html">Network</a>
-  <a href="/mqtt.html">MQTT</a> 
+  <a href="/mqtt.html">MQTT</a>
   <a href="/info.html">Info</a>
 </div>
 <div class="container">
   <h1>🔥 Garage Heater</h1>
-  <div style="text-align:center; font-size:1.4rem; color:#94a3b8; margin-bottom:16px;" id="localTime">--:--</div> 
- 
+  <div style="text-align:center; font-size:1.4rem; color:#94a3b8; margin-bottom:16px;" id="localTime">--:--</div>
+
   <div class="card">
-    <div style="color:#94a3b8; font-size:0.9rem;">HEATER CONTROLS</div>
-    <div class="row" style="display:flex; justify-content:space-between; align-items:center; gap:16px; margin-top:12px;">
-      <div style="flex:1;"> 
-        <div style="font-size:0.8rem; color:#94a3b8; margin-bottom:4px;">HEATER ENABLED</div>
-        <label class="switch"> 
-          <input type="checkbox" id="enabled" onchange="toggleHeater()"> 
-          <span class="slider"></span> 
-        </label> 
-      </div>
-      <div style="flex:1;"> 
-        <label style="margin-bottom:4px; display:block;">Setpoint (°F)</label> 
-        <input type="number" id="sp" min="35" max="80" value="50">
-      </div> 
-      <div style="flex:1;"> 
-        <label style="margin-bottom:4px; display:block;">Hysteresis (°F)</label> 
-        <input type="number" id="hist" min="1" max="10" value="4">
-      </div> 
-      <button class="btn" onclick="saveSetpoint()" style="margin-top:20px;">Save</button>
+    <div style="text-align:center; color:#94a3b8; font-size:0.9rem;">INDOOR TEMPERATURE</div>
+    <div class="temp-big"><span id="temp">--</span><span class="temp-unit">°F</span></div>
+    <div class="rate" id="rate">-- °/min</div>
+    <div class="rate" id="estRuntime" style="font-size:0.95rem; margin-top:4px;"></div>
+    <div style="text-align:center;">
+      <span id="relayStatus" class="status-badge status-off">IDLE</span>
     </div>
   </div>
- 
+
   <div class="card" id="shutdownCard">
     <div style="color:#94a3b8; font-size:0.9rem; margin-bottom:8px;">AUTO SHUTDOWN</div>
-    <div id="shutdownActive" style="display:none; text-align:center;"> 
+    <div id="shutdownActive" style="display:none; text-align:center;">
       <div style="font-size:1.6rem; font-weight:600; color:#f59e0b;" id="shutdownCountdown">--:--</div>
       <div style="color:#94a3b8; font-size:0.85rem; margin:4px 0 12px;">remaining</div>
-      <button class="btn btn-secondary" onclick="cancelShutdown()">Cancel</button> 
+      <button class="btn btn-secondary" onclick="cancelShutdown()">Cancel</button>
     </div>
-    <div id="shutdownIdle"> 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;"> 
-        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(15)">15 min</button> 
-        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(30)">30 min</button> 
-        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(60)">1 hr</button> 
-        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(120)">2 hr</button> 
-        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(240)">4 hr</button> 
+    <div id="shutdownIdle">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(15)">15 min</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(30)">30 min</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(60)">1 hr</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(120)">2 hr</button>
+        <button class="btn btn-secondary" style="padding:8px 14px;" onclick="startShutdown(240)">4 hr</button>
       </div>
-    </div> 
-  </div> 
- 
-  <div class="card"> 
-    <div style="text-align:center; color:#94a3b8; font-size:0.9rem;">INDOOR TEMPERATURE</div>
-    <div class="temp-big"><span id="temp">--</span><span class="temp-unit">°F</span></div> 
-    <div class="rate" id="rate">-- °/min</div> 
-    <div class="rate" id="estRuntime" style="font-size:0.95rem; margin-top:4px;"></div>
-    <div style="text-align:center;"> 
-      <span id="relayStatus" class="status-badge status-off">IDLE</span> 
-    </div> 
-  </div> 
- 
-  <div class="card"> 
-    <div style="display:flex; justify-content:space-between; align-items:center;"> 
-      <div> 
-        <div style="color:#94a3b8; font-size:0.9rem;">OUTDOOR WEATHER</div> 
-        <div style="font-size:2rem; font-weight:600;" id="outdoorTemp">--°F</div> 
-        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;"> 
-          <span id="weatherIcon" style="font-size:1.8rem;">❓</span> 
-          <span id="outdoorCond" style="color:#94a3b8; font-size:1.05rem;">--</span> 
-        </div> 
-        <div style="color:#64748b; font-size:0.8rem; margin-top:6px;" id="locationInfo">--</div> 
-      </div> 
-      <div style="text-align:right;"> 
-        <div style="font-size:1.2rem;" id="outdoorHum">--%</div> 
-        <div style="color:#94a3b8; font-size:0.85rem;">Humidity</div> 
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div style="color:#94a3b8; font-size:0.9rem;">OUTDOOR WEATHER</div>
+        <div style="font-size:2rem; font-weight:600;" id="outdoorTemp">--°F</div>
+        <div style="display:flex; align-items:center; gap:8px; margin-top:4px;">
+          <span id="weatherIcon" style="font-size:1.8rem;">❓</span>
+          <span id="outdoorCond" style="color:#94a3b8; font-size:1.05rem;">--</span>
+        </div>
+        <div style="color:#64748b; font-size:0.8rem; margin-top:6px;" id="locationInfo">--</div>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:1.2rem;" id="outdoorHum">--%</div>
+        <div style="color:#94a3b8; font-size:0.85rem;">Humidity</div>
         <button class="btn btn-secondary" style="margin-top:10px; padding:6px 12px; font-size:0.85rem;" onclick="refreshWeather()">Refresh</button>
-      </div> 
-    </div> 
-    <div id="forecast" style="margin-top:12px; font-size:0.8rem; color:#94a3b8;"></div> 
-  </div> 
- 
-  <div class="card"> 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"> 
-      <div style="color:#94a3b8; font-size:0.9rem;">TEMPERATURE HISTORY (24h)</div> 
-      <div style="font-size:0.8rem;"> 
-        <span style="color:#3b82f6;">● Indoor</span> 
-        <span style="color:#f59e0b; margin-left:12px;">● Outdoor</span> 
-      </div> 
-    </div> 
-    <canvas id="tempChart" width="640" height="200" style="width:100%; height:200px; background:#0f172a; border-radius:8px;"></canvas> 
-  </div> 
+      </div>
+    </div>
+    <div id="forecast" style="margin-top:12px; font-size:0.8rem; color:#94a3b8;"></div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="color:#94a3b8; font-size:0.9rem;">TEMPERATURE HISTORY (24h)</div>
+      <div style="font-size:0.8rem;">
+        <span style="color:#3b82f6;">● Indoor</span>
+        <span style="color:#f59e0b; margin-left:12px;">● Outdoor</span>
+      </div>
+    </div>
+    <canvas id="tempChart" width="640" height="200" style="width:100%; height:200px; background:#0f172a; border-radius:8px;"></canvas>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;">
+      <div>
+        <div style="color:#94a3b8; font-size:0.9rem;">HEATER ENABLED</div>
+        <label class="switch">
+          <input type="checkbox" id="enabled" onchange="toggleHeater()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div>
+        <label>Setpoint (°F)</label>
+        <input type="number" id="sp" min="35" max="80" value="50">
+      </div>
+      <div>
+        <label>Hysteresis (°F)</label>
+        <input type="number" id="hist" min="1" max="10" value="4">
+      </div>
+      <button class="btn" onclick="saveSetpoint()">Save</button>
+    </div>
+  </div>
 </div>
 <script src="/script.js"></script>
 <script>
 initDashboard();
-if ('serviceWorker' in navigator) { 
-  navigator.serviceWorker.register('/sw.js').catch(()=>{}); 
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 </script>
 </body>
