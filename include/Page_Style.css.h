@@ -151,4 +151,59 @@ label { display: block; margin: 12px 0 4px; color: var(--muted); font-size: 0.9r
 .rate { font-size: 0.9rem; color: var(--muted); text-align: center; margin-top: 4px; }
 .rate.up { color: #ef4444; }
 .rate.down { color: #3b82f6; }
+
+/* Forecast grid styles */
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.forecast-item {
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.5);
+  transition: background-color 0.2s ease;
+}
+
+.forecast-item:hover {
+  background: rgba(51, 65, 85, 0.7);
+}
+
+.forecast-hour {
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-bottom: 4px;
+  height: 1em; /* Reserve space even when hidden */
+}
+
+.forecast-icon {
+  font-size: 1.3rem;
+  margin: 4px 0;
+}
+
+.forecast-temp {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--text);
+}
+
+/* Mobile responsive adjustments */
+@media (max-width: 480px) {
+  .forecast-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  
+  .forecast-item {
+    padding: 6px 2px;
+  }
+  
+  .forecast-icon {
+    font-size: 1.1rem;
+  }
+}
+
 )=====";

@@ -112,24 +112,47 @@ function cancelShutdown() { 
   fetch('/shutdown?cancel=1').then(() => loadStatus()); 
 } 
  
-function loadForecast() { 
-  fetch('/forecast.json').then(r => r.json()).then(d => { 
-    const el = document.getElementById('forecast'); 
-    if (!el || !d.temps) return; 
-    let html = '<div style="display:flex; gap:12px; overflow-x:auto; padding:8px 0;">'; 
-    d.temps.forEach((t, i) => { 
-      if (t === null) return; 
-      const h = d.hours[i]; 
-      const icon = weatherIcon(d.codes ? d.codes[i] : 0); 
-      html += '<div style="text-align:center; min-width:50px;">'; 
-      html += '<div style="font-size:0.75rem; color:#64748b;">' + h + ':00</div>'; 
-      html += '<div style="font-size:1.2rem;">' + icon + '</div>'; 
-      html += '<div style="font-weight:500;">' + t.toFixed(0) + '°</div>'; 
-      html += '</div>'; 
-    }); 
-    html += '</div>'; 
-    el.innerHTML = html; 
-  }).catch(()=>{}); 
+function loadForecast() { 
+  fetch('/forecast.json').then(r => r.json()).then(d => { 
+    const el = document.getElementById('forecast'); 
+    if (!el || !d.temps) return; 
+    
+    // Filter out null values and get valid forecast entries
+    const validEntries = [];
+    for (let i = 0; i < d.temps.length; i++) {
+      if (d.temps[i] !== null) {
+        validEntries.push({ hour: d.hours[i], temp: d.temps[i], code: d.codes ? d.codes[i] : 0 });
+      }
+    }
+    
+    if (validEntries.length === 0) {
+      el.innerHTML = '<div style="text-align:center; color:#64748b;">No forecast data available</div>';
+      return;
+    }
+    
+    // Create responsive grid layout
+    let html = '<div class="forecast-grid">'; 
+    
+    validEntries.forEach((entry, idx) => { 
+      const icon = weatherIcon(entry.code); 
+      
+      // Add day separator if this is the first entry of a new day or every 6 hours
+      const showDayLabel = (idx === 0 || entry.hour % 6 === 0);
+      
+      html += '<div class="forecast-item">'; 
+      if (showDayLabel) {
+        html += '<div class="forecast-hour">' + entry.hour + ':00</div>';
+      } else {
+        html += '<div class="forecast-hour" style="visibility:hidden;">&nbsp;</div>';
+      }
+      html += '<div class="forecast-icon">' + icon + '</div>'; 
+      html += '<div class="forecast-temp">' + entry.temp.toFixed(0) + '°</div>'; 
+      html += '</div>'; 
+    }); 
+    
+    html += '</div>'; 
+    el.innerHTML = html; 
+  }).catch(()=>{}); 
 }
  
 function drawChart(indoor, outdoor, times, hoverIndex) { 
