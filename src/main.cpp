@@ -755,11 +755,31 @@ void fetchWeather()
       outdoorCondition = weatherCodeToString(code);
       outdoorIcon = weatherCodeToIcon(code);
       
-      // Extract timezone abbreviation from Open-Meteo response
-      const char* tzAbbr = doc["timezone_abbreviation"] | "";
-      if (strlen(tzAbbr) > 0) {
-        String tzStr = String(tzAbbr);
-        config.timezoneAbbr = tzStr;
+      // Extract timezone from Open-Meteo response and convert to abbreviation
+      const char* tzName = doc["timezone"] | "";
+      if (strlen(tzName) > 0) {
+        String tzStr = String(tzName);
+        
+        // Map common US timezones to their abbreviations
+        if (tzStr == "America/Denver") config.timezoneAbbr = "MST";
+        else if (tzStr == "America/Phoenix") config.timezoneAbbr = "MST"; // Arizona doesn't observe DST
+        else if (tzStr == "America/Los_Angeles") config.timezoneAbbr = "PST";
+        else if (tzStr == "America/Chicago") config.timezoneAbbr = "CST";
+        else if (tzStr == "America/New_York") config.timezoneAbbr = "EST";
+        else if (tzStr.indexOf("Denver") >= 0 || tzStr.indexOf("Mountain") >= 0) config.timezoneAbbr = "MST";
+        else if (tzStr.indexOf("Pacific") >= 0) config.timezoneAbbr = "PST";
+        else if (tzStr.indexOf("Central") >= 0) config.timezoneAbbr = "CST";
+        else if (tzStr.indexOf("Eastern") >= 0) config.timezoneAbbr = "EST";
+        else {
+          // Fallback: extract from GMT offset or use as-is
+          const char* tzAbbr = doc["timezone_abbreviation"] | "";
+          if (strlen(tzAbbr) > 0) {
+            String abbrStr = String(tzAbbr);
+            config.timezoneAbbr = abbrStr;
+          } else {
+            config.timezoneAbbr = "UTC";
+          }
+        }
       }
       
       weatherValid = true;
