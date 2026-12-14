@@ -39,9 +39,9 @@ const char PAGE_Index[] PROGMEM = R"=====(
       <div>
         <label>HEATER ENABLED</label>
         <button id="enabled" class="power-btn power-off" onclick="toggleHeater()" title="Toggle heater">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-            <path d="M18.36 6.64A9 9 0 0 1 20.49 15a9 9 0 1 1-16.98-3.72"/>
-            <line x1="12" y1="2" x2="12" y2="12"/>
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v10"/>
+            <path d="M18.4 6.6a9 9 0 1 1-12.8 0"/>
           </svg>
         </button>
       </div>
