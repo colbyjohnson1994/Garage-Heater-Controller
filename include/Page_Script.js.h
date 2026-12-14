@@ -88,8 +88,8 @@ function loadStatus() { 
       if (iconEl) iconEl.textContent = data.icon || '❓'; 
       const humEl = document.getElementById('outdoorHum'); 
       if (humEl) humEl.textContent = (data.humidity || '--') + '%'; 
-      const timeEl = document.getElementById('localTime'); 
-      if (timeEl && data.time) timeEl.textContent = data.time; 
+      const timeEl = document.getElementById('localTime'); 
+      if (timeEl && data.time) timeEl.innerHTML = data.time; 
       const locEl = document.getElementById('locationInfo'); 
       if (locEl) { 
         let parts = []; 

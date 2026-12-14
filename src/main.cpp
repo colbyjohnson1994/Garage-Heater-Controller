@@ -1013,7 +1013,7 @@ void send_status_json()
     sprintf(buf, "%s %s %d%s, %d", dayNames[ti->tm_wday], monthNames[ti->tm_mon], day, ordinalSuffix, ti->tm_year + 1900);
     String dateLine = String(buf);
     
-    timeStr = timeLine + "\n" + dateLine;
+    timeStr = timeLine + "<br>" + dateLine;
   }
 
   String json = "{";

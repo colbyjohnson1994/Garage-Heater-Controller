@@ -22,7 +22,7 @@ const char PAGE_Index[] PROGMEM = R"=====(
   <a href="/info.html">Info</a>
 </div>
 <div class="container">
-  <div style="text-align:center; font-size:1.2rem; color:#94a3b8; margin-bottom:16px; white-space:pre-line;" id="localTime">--</div>
+  <div style="text-align:center; font-size:1.2rem; color:#94a3b8; margin-bottom:16px;" id="localTime">--</div>
 
   <div class="card">
     <div style="text-align:center; color:#94a3b8; font-size:0.9rem;">INDOOR TEMPERATURE</div>
