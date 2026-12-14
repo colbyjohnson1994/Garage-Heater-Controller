@@ -227,8 +227,10 @@ void setup()
   ArduinoOTA.begin();
   Serial.println("ArduinoOTA ready");
 
-  // NTP
-  configTime(config.timezone * 3600, config.daylight ? 3600 : 0, config.ntpServerName.c_str(), "time.nist.gov");
+  // NTP - set timezone offset in seconds from UTC
+  // For MST (UTC-7), use -7 * 3600 = -25200
+  // The second parameter is for DST adjustment, but we'll handle that separately if needed
+  configTime(config.timezone * 3600, 0, config.ntpServerName.c_str(), "time.nist.gov");
 
   // MQTT
   if (config.mqttEnabled && config.mqttBroker.length() > 0)
